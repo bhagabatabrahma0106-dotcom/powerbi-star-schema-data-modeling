@@ -1,0 +1,31 @@
+// =====================================================================
+// Calculated tables and columns currently in the model
+// Copied from powerbi/powerbi-star-schema-data-model.pbix.
+// (Hidden auto date/time tables, LocalDateTable_*, are not listed.)
+// =====================================================================
+
+// ---- Calculated tables ----------------------------------------------
+
+// Date table. Covers 2025-01-01 to 2026-12-31 for this data.
+// Not yet related to any fact table.
+dim_date = CALENDARAUTO()
+
+// Measures container (holds measures only)
+(mesures) = ROW("Column", BLANK())
+
+
+// ---- Calculated columns ---------------------------------------------
+
+// dim_date
+year     = YEAR(dim_date[Date])
+month    = MONTH(dim_date[Date])
+day      = DAY(dim_date[Date])
+day_name = FORMAT(dim_date[Date], "dddd")
+
+// fact_order_fullfillment
+// Days from order to payment. Blank when the order is not paid yet.
+order_to_pay = DATEDIFF(
+    fact_order_fullfillment[order_date],
+    fact_order_fullfillment[pay_date],
+    DAY
+)

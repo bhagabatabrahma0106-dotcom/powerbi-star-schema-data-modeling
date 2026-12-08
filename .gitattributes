@@ -1,0 +1,12 @@
+# Normalise line endings for text files
+* text=auto
+*.md text eol=lf
+*.pq text eol=lf
+*.dax text eol=lf
+*.mmd text eol=lf
+
+# Binary files
+*.pbix binary
+*.pbit binary
+*.png binary
+*.jpg binary

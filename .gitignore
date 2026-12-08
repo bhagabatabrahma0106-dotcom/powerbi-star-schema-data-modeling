@@ -1,0 +1,22 @@
+# Power BI local files
+.pbi/
+*.pbix.bak
+*.pbi.bak
+*.pbit.bak
+cache.abf
+localSettings.json
+
+# Source data (not redistributed; see README "Getting started")
+dataset.xlsx
+data/
+
+# Office temp files
+~$*
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

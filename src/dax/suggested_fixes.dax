@@ -1,0 +1,88 @@
+// =====================================================================
+// SUGGESTED fixes and additions.
+// These are NOT in the .pbix yet and have NOT been tested in Power BI.
+// Paste into Power BI Desktop one at a time and check the results.
+// =====================================================================
+
+
+// ---- 1. Correct the customer measures -------------------------------
+
+// Customers who bought something (replaces total_active_customer)
+total_active_customers =
+DISTINCTCOUNT(fact_sales[customer_id])
+
+// Number of order lines (replaces the misleading base_total_customer)
+total_order_lines =
+COUNTROWS(fact_sales)
+
+
+// ---- 2. Sales by bill-to geography (inactive relationship) ----------
+
+sales_by_bill_to =
+CALCULATE(
+    [total_sales],
+    USERELATIONSHIP(fact_sales[bill_to_geo_key], dim_geo[geo_key])
+)
+
+
+// ---- 3. Margin -------------------------------------------------------
+// Assumes unitcost and quantity are on the same basis as line_total.
+// Check one line by hand before trusting it.
+
+total_cost =
+SUMX(fact_sales, fact_sales[quantity] * fact_sales[unitcost])
+
+gross_margin = [total_sales] - [total_cost]
+
+gross_margin_pct = DIVIDE([gross_margin], [total_sales])
+
+
+// ---- 4. Average order value ------------------------------------------
+
+average_order_value = DIVIDE([total_sales], [total_orders])
+
+
+// ---- 5. Sales vs target (after fact_sales_targets is related to dim_date)
+
+total_target = SUM(fact_sales_targets[total_revenue])
+
+sales_vs_target_pct = DIVIDE([total_sales], [total_target])
+
+
+// ---- 6. Time intelligence (after dim_date is related and marked) ----
+
+sales_ytd = TOTALYTD([total_sales], dim_date[Date])
+
+sales_prior_year =
+CALCULATE([total_sales], SAMEPERIODLASTYEAR(dim_date[Date]))
+
+sales_yoy_pct =
+DIVIDE([total_sales] - [sales_prior_year], [sales_prior_year])
+
+
+// ---- 7. Fulfilment: safe average even if rows are repeated ----------
+// Preferred fix is in Power Query (see below). Until then this averages
+// once per order instead of once per repeated row.
+
+average_order_to_pay_per_order =
+AVERAGEX(
+    VALUES(fact_order_fullfillment[order_id]),
+    CALCULATE(MAX(fact_order_fullfillment[order_to_pay]))
+)
+
+// Power Query fix for fact_order_fullfillment (preferred):
+//   - Remove the steps "Merged queries 4" and "Expanded fact_sales"
+//     (they repeat each order once per order line).
+//   - Rename order_details to order_date.
+//   - Check shipments, INVOICES and payments for orders with more than
+//     one row (partial shipments or payments) and decide how to
+//     summarise them (for example first ship date, last pay date).
+//   - Confirm the table then has one row per order (80 rows).
+
+
+// ---- 8. Date table preparation ---------------------------------------
+// - Add a date-only column to fact_sales, for example in Power Query:
+//       Table.AddColumn(..., "order_date_only", each DateTime.Date([order_date]), type date)
+//   then relate fact_sales[order_date_only] to dim_date[Date].
+// - Mark dim_date as the date table (Table tools > Mark as date table).
+// - Turn off File > Options > Current file > Data load > Auto date/time.

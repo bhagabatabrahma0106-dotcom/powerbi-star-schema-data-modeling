@@ -1,0 +1,19 @@
+// =====================================================================
+// Measures currently in the model (table: (mesures))
+// Copied exactly from powerbi/powerbi-star-schema-data-model.pbix.
+// See suggested_fixes.dax for proposed corrections.
+// =====================================================================
+
+total_sales = SUM(fact_sales[line_total])
+
+total_orders = DISTINCTCOUNT(fact_sales[order_id])
+
+// NOTE: counts distinct ORDERS, not customers (see suggested_fixes.dax)
+total_active_customer = DISTINCTCOUNT(fact_sales[order_id])
+
+// NOTE: counts order ROWS, not customers (see suggested_fixes.dax)
+base_total_customer = COUNT(fact_sales[order_id])
+
+// NOTE: fact_order_fullfillment currently repeats orders, so this average
+// is weighted by line count until the duplication is fixed.
+average_order_to_pay = AVERAGE(fact_order_fullfillment[order_to_pay])

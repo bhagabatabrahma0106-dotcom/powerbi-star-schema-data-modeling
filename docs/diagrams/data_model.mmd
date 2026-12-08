@@ -1,0 +1,91 @@
+erDiagram
+    dim_customer ||--o{ fact_sales : "customer_id"
+    dim_product ||--o{ fact_sales : "product_key"
+    dim_orders_flags ||--o{ fact_sales : "fags_key"
+    dim_geo ||--o{ fact_sales : "ship_to_city_key"
+    dim_geo ||..o{ fact_sales : "bill_to_geo_key (inactive)"
+    dim_product ||--o{ fact_inventory : "product_key"
+    dim_campaign ||--o{ fact_campaign_spend : "campaign_key"
+    dim_campaign ||--o{ fact_promotion_coverage : "campaign_key"
+    dim_product ||--o{ fact_promotion_coverage : "product_key"
+    dim_customer ||--o{ fact_order_fullfillment : "customer_id"
+    security ||--o{ dim_customer : "region (RLS)"
+
+    fact_sales {
+        string line_id
+        string order_id
+        int customer_id FK
+        int product_key FK
+        int fags_key FK
+        int ship_to_city_key FK
+        int bill_to_geo_key FK
+        datetime order_date
+        int quantity
+        float line_total
+    }
+    fact_order_fullfillment {
+        string order_id
+        int customer_id FK
+        date ship_date
+        date delivery_date
+        date pay_date
+        int order_to_pay
+    }
+    fact_inventory {
+        int product_key FK
+        date month_date
+        int units
+    }
+    fact_campaign_spend {
+        int campaign_key FK
+        date date
+        int Impressions
+        int clicks
+        float spend
+    }
+    fact_promotion_coverage {
+        int campaign_key FK
+        int product_key FK
+    }
+    fact_sales_targets {
+        date date
+        int total_revenue
+    }
+    dim_customer {
+        int customer_id PK
+        string customer_name
+        string segment
+        string region
+    }
+    dim_product {
+        int product_key PK
+        string product_code
+        string category
+        string subcategory
+    }
+    dim_geo {
+        int geo_key PK
+        string city
+        string region
+    }
+    dim_orders_flags {
+        int fags_key PK
+        string channel_name
+        string status
+        string priority
+    }
+    dim_campaign {
+        int campaign_key PK
+        string campaign_name
+        string channel
+    }
+    dim_date {
+        date Date
+        int year
+        int month
+        string day_name
+    }
+    security {
+        string user_mail
+        string region
+    }
